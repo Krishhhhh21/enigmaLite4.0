@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Enigma-lite</title>
+  <style>
+    :root{
+      --accent: #e4d93d;
+      --accent-2:#e4d93d;
+      --muted:#e5e7eb;
+      --shadow: 0 6px 18px rgba(15,23,42,0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+    }
+
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+
+      /* Fixed full-page background */
+      background: url("loki.png") no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    /* Overlay for readability */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); /* dark overlay */
+      z-index: -1;
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:40;
+      backdrop-filter: blur(6px);
+      background: rgba(0,0,0,0.6);
+      border-bottom:1px solid #22c55e;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:18px;}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .logo{
+      height:44px;width:44px;border-radius:8px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow: var(--shadow);
+    }
+    nav.desktop{display:flex;gap:14px;align-items:center}
+    nav.desktop a{font-size:14px;color:#fff;text-decoration:none;padding:8px;border-radius:8px}
+    nav.desktop a:hover{color:#22c55e}
+    .btn-register{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+
+    /* Mobile */
+    .mobile-toggle{display:none}
+    @media (max-width:860px){
+      nav.desktop{display:none}
+      .mobile-toggle{display:block}
+      .mobile-menu{display:none;background:rgba(0,0,0,0.7);padding:12px;border-top:1px solid #22c55e}
+      .mobile-menu a{display:block;padding:10px 0;color:#fff;text-decoration:none}
+    }
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;padding:56px 0;align-items:center}
+    .title{font-size:38px;font-weight:800;line-height:1.02}
+    .title .accent{color:#22c55e}
+    .lead{margin-top:14px;color:var(--muted);max-width:54ch}
+    .cta-row{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+    .stat{
+      background: rgba(255,255,255,0.2);
+      padding:12px;
+      border-radius:10px;
+      text-align:center;
+      border: 2px solid #22c55e;
+    }
+    .stat .num{font-weight:700;font-size:18px}
+    .stat .lbl{font-size:12px;color:#e5e7eb;margin-top:6px}
+
+    /* Right column: terminal + countdown */
+    .panel{display:flex;flex-direction:column;gap:14px}
+    .terminal{
+      background:rgba(0,0,0,0.8);
+      color:#e6eef8;padding:18px;border-radius:12px;border:2px solid #22c55e;
+      font-family:var(--mono);font-size:13px;white-space:pre-wrap;overflow:hidden;
+    }
+    .term-title{font-size:12px;opacity:0.85}
+    .term-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+    .term-pill{background:rgba(255,255,255,0.1);padding:6px;border-radius:6px;text-align:center;font-size:13px}
+
+    .count-card{
+      background: rgba(255,255,255,0.2);
+      padding:12px;border-radius:10px;
+      display:flex;gap:12px;justify-content:space-between;align-items:center;
+      border:2px solid #22c55e;
+    }
+    .count-item{text-align:center}
+    .count-item .big{font-weight:800;font-size:20px}
+    .count-item .tiny{font-size:12px;color:#e5e7eb}
+
+    /* About & timeline */
+    section{padding:40px 0}
+    .card{
+      background: rgba(255,255,255,0.2);
+      padding:20px;
+      border-radius:12px;
+      border:2px solid #22c55e;
+    }
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media (max-width:860px){
+      .hero{grid-template-columns:1fr;padding:28px 0}
+      .grid-2{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .terminal{order:2}
+    }
+
+    /* timeline cards */
+    .timeline-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+    .timeline-item{padding:14px;border-radius:10px;background:rgba(255,255,255,0.2);border:2px solid #22c55e}
+    .timeline-item .date{font-size:13px;color:#e5e7eb}
+
+    @media (max-width:1100px){ .timeline-grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:520px){ .timeline-grid{grid-template-columns:1fr}}
+
+    /* prizes */
+    .prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .prize-amount{font-size:28px;font-weight:800}
+    @media (max-width:520px){ .prize-grid{grid-template-columns:1fr} }
+
+    footer{padding:22px 0;color:#e5e7eb;font-size:14px}
+    footer div{color:#e5e7eb}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <div class="logo">E</div>
+        <div>
+          <div style="font-weight:700">Enigma</div>
+          <div style="font-size:12px;color:var(--muted)">Variant Hackathon</div>
+        </div>
+      </div>
+
+      <nav class="desktop" aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#prizes">Prizes</a>
+        <a href="#register">Register</a>
+        <a class="btn-register" href="https://mstats.dare2compete.com" target="_blank" rel="noreferrer">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <h1 class="title">Enigma 4.0<br><span class="accent">One Event. Realities.</span></h1>
+        <p class="lead">A hackathon where chaos meets creativity. Solve branches, collaborate with Variants, and claim glory.</p>
+
+        <div class="cta-row">
+          <a class="btn-register" href="#register">Register</a>
+          <a class="btn-register" href="#timeline">View Timeline</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="num">500+</div><div class="lbl">Participants</div></div>
+          <div class="stat"><div class="num">50+</div><div class="lbl">Teams</div></div>
+          <div class="stat"><div class="num">₹25K</div><div class="lbl">Prizes</div></div>
+          <div class="stat"><div class="num">24/7</div><div class="lbl">Support</div></div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="terminal">
+          <div class="term-title">enigma_terminal.jsx</div>
+<pre>
+function solve() {
+  const ideas = []
+  while (hacking) ideas.push('✨')
+  return innovation
+}
+
+$ ./run_hackathon.sh
+</pre>
+        </div>
+
+        <div class="count-card">
+          <div style="flex:1">
+            <div style="font-size:13px;">Countdown</div>
+            <div style="display:flex;gap:12px;margin-top:8px;align-items:center">
+              <div class="count-item"><div class="big" id="days">0</div><div class="tiny">Days</div></div>
+              <div class="count-item"><div class="big" id="hours">0</div><div class="tiny">Hours</div></div>
+              <div class="count-item"><div class="big" id="minutes">0</div><div class="tiny">Minutes</div></div>
+              <div class="count-item"><div class="big" id="seconds">0</div><div class="tiny">Seconds</div></div>
+            </div>
+          </div>
+          <div style="min-width:120px;text-align:right;font-size:12px;">
+            <div style="font-weight:700">Hackathon</div>
+            <div>Sep 20, 2025</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="card">
+        <h2>The Variant Event</h2>
+        <p>Welcome to a hackathon unlike any other. Where chaos meets creativity, and every line of code has the potential to branch the sacred timeline.</p>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline">
+      <h2>Sacred Timeline</h2>
+      <div class="timeline-grid">
+        <div class="timeline-item"><div class="date">Aug 20, 2025</div><div>Registration Opens</div></div>
+        <div class="timeline-item"><div class="date">Sep 15, 2025</div><div>Shortlisted Teams</div></div>
+        <div class="timeline-item"><div class="date">Sep 20, 2025</div><div>Hackathon Begins</div></div>
+        <div class="timeline-item"><div class="date">Sep 20, 2025</div><div>Winners Announced</div></div>
+      </div>
+    </section>
+
+    <!-- PRIZES -->
+    <section id="prizes">
+      <div class="card">
+        <h2>Prize Pool</h2>
+        <div class="prize-amount">₹25,000</div>
+        <div class="prize-grid">
+          <div>Best Idea</div>
+          <div>Best Prototype</div>
+          <div>Mentor's Choice</div>
+          <div>People's Choice</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="register">
+      <div class="card">
+        <h3>Register Now</h3>
+        <p>Secure your spot in the multiverse. Click register to open the official registration page.</p>
+        <a class="btn-register" href="https://unstop.com/hackathons/enigma-40-a-web-development-hackathon-sies-graduate-school-of-technology-navi-mumbai-maharashtra-1545848?utm_campaign=site-emails&utm_medium=d2c-automated&utm_source=opportunity-approved" target="_blank" rel="noreferrer">Register</a>
+      </div>
+    </section>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>© <span id="year"></span> Enigma 4.0 Hackathon. All rights reserved.</div>
+        <div style="text-align:right">
+          <div>Krish — Event Lead</div>
+          <div>Contact: krishkoli02146@gmail.com</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Countdown
+    (function countdown(){
+      const target = new Date('2025-09-20T08:00:00');
+      const d = id => document.getElementById(id);
+      function update(){
+        const now = new Date();
+        let diff = Math.max(0, target - now);
+        const days = Math.floor(diff / (1000*60*60*24));
+        diff -= days * (1000*60*60*24);
+        const hours = Math.floor(diff / (1000*60*60));
+        diff -= hours * (1000*60*60);
+        const minutes = Math.floor(diff / (1000*60));
+        diff -= minutes * (1000*60);
+        const seconds = Math.floor(diff / 1000);
+        d('days').textContent = days;
+        d('hours').textContent = hours;
+        d('minutes').textContent = minutes;
+        d('seconds').textContent = seconds;
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
